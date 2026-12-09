@@ -101,3 +101,8 @@ main:not([data-filtro="trio"]) [data-plan="trio"] {
 .logo {
   font-stretch: 115%;
 }
+
+/* Días orientativos (3 o más días vista): más apagados. Además llevan borde discontinuo y texto */
+.lejano {
+  opacity: 0.6;
+}

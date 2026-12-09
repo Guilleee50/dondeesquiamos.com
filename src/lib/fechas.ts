@@ -36,3 +36,13 @@ export function sumarDias(fecha: string, n: number): string {
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
+
+/**
+ * Desde cuántos días vista la previsión es solo orientativa: a 3 días los modelos aciertan poco
+ * la nieve y se quedan cortos (tools/comparar-modelos.py: CSI 0,07-0,40 frente a 0,43-0,65 a 1 día)
+ */
+export const LEJANO_DESDE = 3;
+
+export function esLejano(fecha: string, hoy: string): boolean {
+  return Math.round((Date.parse(fecha) - Date.parse(hoy)) / 86_400_000) >= LEJANO_DESDE;
+}
