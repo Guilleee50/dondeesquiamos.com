@@ -20,6 +20,13 @@ const { estacion } = Astro.props;
 const hoy = hoyMadrid();
 const [fila] = filas((e) => ejemplo(e, hoy), [estacion]);
 const mejor = mejorPlan([fila])!.dia;
+/** «Hoy», «Mañana» o «Vie 11» */
+function titulo(fecha: string): string {
+  const frase = diaFrase(fecha, hoy);
+  if (frase === 'Hoy' || frase === 'Mañana') return frase;
+  const d = diaCorto(fecha);
+  return `${d.semana[0].toUpperCase()}${d.semana.slice(1)} ${d.numero}`;
+}
 ---
 <Layout title={`${estacion.nombre}: ¿buen día de esquí?`} description={`Nieve nueva, sol, viento y temperatura en ${estacion.nombre} los próximos 7 días, a ${estacion.cotaBase} y ${estacion.cotaAlta} m.`}>
   <main class="flex min-h-dvh flex-col">
@@ -49,13 +56,12 @@ const mejor = mejorPlan([fila])!.dia;
 
         <ol class="grid gap-3 lg:grid-cols-2">
           {fila.dias.map(({ dia, v }) => {
-            const d = diaCorto(dia.fecha);
             return (
               <li id={dia.fecha} class="scroll-mt-4 rounded-2xl border border-line p-4">
                 <div class="flex items-center gap-3">
                   <span class:list={['inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-lg font-black', CLASE_NOTA[v.nota]]}>{v.nota}</span>
                   <div>
-                    <p class="font-bold capitalize">{diaFrase(dia.fecha, hoy) === 'Hoy' || diaFrase(dia.fecha, hoy) === 'Mañana' ? diaFrase(dia.fecha, hoy) : `${d.semana} ${d.numero}`} · {NOMBRE_NOTA[v.nota]}</p>
+                    <p class="font-bold">{titulo(dia.fecha)} · {NOMBRE_NOTA[v.nota]}</p>
                     <p class="text-sm text-muted">{v.motivos.join(' · ')}</p>
                   </div>
                 </div>

@@ -51,7 +51,7 @@ export function ejemplo(e: Estacion, hoy: string): Dia[] {
       nieve72hCm: Math.round(nieve72h),
       nevandoCm: Math.round(p.nevando * fn),
       lluviaAltaMm: Math.round(lluvia * 10) / 10,
-      solHoras: Math.max(0, Math.min(8, p.sol - (e.pais === 'FR' && i === 3 ? 2 : 0))),
+      solHoras: Math.max(0, Math.min(8, p.sol - (e.pais === 'FR' && i === 3 ? 4 : 0))),
       rachaKmh: Math.round(p.racha * fv),
       tempMinAlta: p.tmin,
       tempMaxAlta: p.tmax,

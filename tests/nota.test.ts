@@ -17,19 +17,20 @@ test('polvo y sol sin viento: excelente', () => {
   assert.equal(resumen(v), '35 cm de nieve nueva · Sol');
 });
 
-test('sol sin nieve nueva: bueno, no más', () => {
-  assert.equal(valorar(dia({})).nota, 3);
+test('sol sin nieve nueva: flojo para fuera pista', () => {
+  assert.equal(valorar(dia({})).nota, 2);
+  assert.equal(valorar(dia({ nieve72hCm: 8 })).nota, 3);
 });
 
 test('nevando todo el día: mucha nieve pero poca visibilidad', () => {
   const v = valorar(dia({ nieve72hCm: 30, nevandoCm: 8, solHoras: 0 }));
-  assert.equal(v.nota, 4);
+  assert.equal(v.nota, 3);
   assert.match(resumen(v), /Nevando/);
 });
 
 test('rachas de cierre de remontes mandan sobre la nieve', () => {
   const v = valorar(dia({ nieve72hCm: 40, rachaKmh: 92 }));
-  assert.equal(v.nota, 2);
+  assert.equal(v.nota, 1);
   assert.equal(v.motivos[0], 'Rachas de 90 km/h: remontes en riesgo');
 });
 
@@ -39,8 +40,8 @@ test('lluvia arriba: mejor no', () => {
   assert.equal(v.motivos[0], 'Lluvia arriba: nieve costrosa');
 });
 
-test('calor: resta', () => {
-  assert.equal(valorar(dia({ tempMaxAlta: 6 })).nota, 2);
+test('calor: resta también con polvo y sol', () => {
+  assert.equal(valorar(dia({ nieve72hCm: 35, tempMaxAlta: 6 })).nota, 4);
 });
 
 test('el mejor plan prefiere la nota, luego la nieve, luego el día más cercano', () => {

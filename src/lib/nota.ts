@@ -118,8 +118,9 @@ export function valorar(d: Dia, u = UMBRALES): Valoracion {
     factores.push({ puntos: -1, peso: 4, texto: `Mucho frío (${Math.round(d.tempMaxAlta)} °C arriba)` });
   }
 
+  // Nieve (0-3) + cielo (0-2) - viento y temperatura: 5 solo con polvo, sol y nada en contra
   const total = factores.reduce((s, f) => s + f.puntos, 0);
-  const nota = Math.min(5, Math.max(1, 1 + total)) as Nota;
+  const nota = Math.min(5, Math.max(1, total)) as Nota;
   const motivos = factores
     .filter((f) => f.peso > 1 || factores.length === 1)
     .sort((a, b) => b.peso - a.peso)
