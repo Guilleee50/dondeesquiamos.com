@@ -59,6 +59,6 @@ test('cada estación tiene id único y cotas con sentido', () => {
   assert.equal(ids.size, ESTACIONES.length);
   for (const e of ESTACIONES) {
     assert.match(e.id, /^[a-z-]+$/);
-    assert.ok(e.cotaAlta > e.cotaBase, e.id);
+    assert.ok(e.alta.alt > e.base.alt, e.id);
   }
 });

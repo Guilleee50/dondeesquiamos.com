@@ -29,3 +29,10 @@ export function esFinde(fecha: string): boolean {
   const d = new Date(`${fecha}T12:00:00Z`).getUTCDay();
   return d === 0 || d === 6;
 }
+
+/** AAAA-MM-DD + n días */
+export function sumarDias(fecha: string, n: number): string {
+  const d = new Date(`${fecha}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}

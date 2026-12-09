@@ -1,15 +1,10 @@
 ---
-// Página de una estación: su mejor día y los 7 días con el detalle a las dos cotas
+// Página de una estación: su mejor día y los 7 días con el detalle a las dos cotas.
+// La previsión se pide en el navegador (/api/nieve) y se pinta con src/lib/vista.ts
 import Layout from '../layouts/Layout.astro';
-import Aviso from '../components/Ejemplo.astro';
 import Aludes from '../components/Aludes.astro';
 import Pie from '../components/Pie.astro';
-import { ESTACIONES, FORFAITS, type Estacion } from '../lib/estaciones';
-import { ejemplo } from '../lib/ejemplo';
-import { diaCorto, diaFrase, hoyMadrid } from '../lib/fechas';
-import { NOMBRE_NOTA, resumen } from '../lib/nota';
-import { filas, mejorPlan } from '../lib/prevision';
-import { CLASE_NOTA } from '../lib/estilo';
+import { ESTACIONES, FORFAITS, cotas, type Estacion } from '../lib/estaciones';
 
 export function getStaticPaths() {
   return ESTACIONES.map((estacion) => ({ params: { estacion: estacion.id }, props: { estacion } }));
@@ -17,35 +12,24 @@ export function getStaticPaths() {
 
 interface Props { estacion: Estacion }
 const { estacion } = Astro.props;
-const hoy = hoyMadrid();
-const [fila] = filas((e) => ejemplo(e, hoy), [estacion]);
-const mejor = mejorPlan([fila])!.dia;
-/** «Hoy», «Mañana» o «Vie 11» */
-function titulo(fecha: string): string {
-  const frase = diaFrase(fecha, hoy);
-  if (frase === 'Hoy' || frase === 'Mañana') return frase;
-  const d = diaCorto(fecha);
-  return `${d.semana[0].toUpperCase()}${d.semana.slice(1)} ${d.numero}`;
-}
 ---
-<Layout title={`${estacion.nombre}: ¿buen día de esquí?`} description={`Nieve nueva, sol, viento y temperatura en ${estacion.nombre} los próximos 7 días, a ${estacion.cotaBase} y ${estacion.cotaAlta} m.`}>
-  <main class="flex min-h-dvh flex-col">
+<Layout title={`${estacion.nombre}: ¿buen día de esquí?`} description={`Nieve nueva, sol, viento y temperatura en ${estacion.nombre} los próximos 7 días, a ${cotas(estacion)}.`}>
+  <main data-estacion={estacion.id} class="flex min-h-dvh flex-col">
     <div class="px-6 pt-4 pb-8 lg:px-12 lg:pb-12">
       <div class="wrap flex flex-col gap-10 lg:gap-14">
         <header class="flex flex-wrap items-center justify-between gap-3">
           <a href="/" class="logo text-lg font-black tracking-tight">esqui<span class="opacity-60">·</span>pirineo</a>
-          <Aviso />
+          <p data-estado class="text-[13px] opacity-80" aria-live="polite"></p>
         </header>
         <div class="flex flex-col gap-3">
           <p class="text-[15px] font-semibold lg:text-base">
             <a href="/" class="underline underline-offset-2">Todas las estaciones</a> ·
-            {estacion.zona} · {estacion.cotaBase}–{estacion.cotaAlta} m
+            {estacion.zona} · {cotas(estacion)}
             {estacion.forfait.map((f) => <span class="ml-1 rounded-full bg-hero-fg/15 px-2 py-0.5 text-xs font-bold">{FORFAITS[f]}</span>)}
           </p>
           <h1 class="titular">{estacion.nombre}</h1>
-          <p class="text-lg lg:text-xl">
-            Mejor día: <span class="font-bold">{diaFrase(mejor.dia.fecha, hoy).toLowerCase()}</span> ({NOMBRE_NOTA[mejor.v.nota]}): {resumen(mejor.v)}
-          </p>
+          <p id="mejor" class="text-lg lg:text-xl">Cargando previsión…</p>
+          <noscript><p>Hace falta JavaScript para ver la previsión.</p></noscript>
         </div>
       </div>
     </div>
@@ -53,31 +37,7 @@ function titulo(fecha: string): string {
     <div class="flex-1 rounded-t-[28px] bg-sheet px-6 pt-6 pb-8 text-fg lg:rounded-none lg:px-12 lg:pt-11">
       <div class="wrap flex flex-col gap-8">
         <Aludes estacion={estacion} />
-
-        <ol class="grid gap-3 lg:grid-cols-2">
-          {fila.dias.map(({ dia, v }) => {
-            return (
-              <li id={dia.fecha} class="scroll-mt-4 rounded-2xl border border-line p-4">
-                <div class="flex items-center gap-3">
-                  <span class:list={['inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-lg font-black', CLASE_NOTA[v.nota]]}>{v.nota}</span>
-                  <div>
-                    <p class="font-bold">{titulo(dia.fecha)} · {NOMBRE_NOTA[v.nota]}</p>
-                    <p class="text-sm text-muted">{v.motivos.join(' · ')}</p>
-                  </div>
-                </div>
-                <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-                  <dt class="text-muted">Nieve nueva (72 h)</dt><dd class="text-right font-semibold">{dia.nieve72hCm} cm</dd>
-                  <dt class="text-muted">Nieva de 9 a 17 h</dt><dd class="text-right font-semibold">{dia.nevandoCm} cm</dd>
-                  <dt class="text-muted">Sol</dt><dd class="text-right font-semibold">{dia.solHoras} h de 8</dd>
-                  <dt class="text-muted">Rachas arriba</dt><dd class="text-right font-semibold">{dia.rachaKmh} km/h</dd>
-                  <dt class="text-muted">Arriba ({estacion.cotaAlta} m)</dt><dd class="text-right font-semibold">{dia.tempMinAlta} / {dia.tempMaxAlta} °C</dd>
-                  <dt class="text-muted">Abajo ({estacion.cotaBase} m)</dt><dd class="text-right font-semibold">{dia.tempMinBase} / {dia.tempMaxBase} °C</dd>
-                </dl>
-              </li>
-            );
-          })}
-        </ol>
-
+        <ol id="dias" class="grid gap-3 lg:grid-cols-2"></ol>
         <p class="text-sm text-muted">
           Pistas abiertas, remontes y forfaits: <a class="font-semibold text-fg underline underline-offset-2" href={estacion.web} rel="noopener">web de {estacion.nombre}</a>.
         </p>
@@ -86,3 +46,24 @@ function titulo(fecha: string): string {
     </div>
   </main>
 </Layout>
+
+<script>
+  import { cargar, horaActual } from '../lib/cargar';
+  import { estacionPorId } from '../lib/estaciones';
+  import { htmlDias, htmlMejorDia } from '../lib/vista';
+
+  const estacion = estacionPorId(document.querySelector('main')!.dataset.estacion)!;
+  const mejor = document.getElementById('mejor')!;
+  cargar([estacion])
+    .then(({ hoy, filas: [fila] }) => {
+      mejor.innerHTML = htmlMejorDia(fila, hoy);
+      document.getElementById('dias')!.innerHTML = htmlDias(fila, hoy);
+      document.querySelector('[data-estado]')!.textContent = `Previsión de las ${horaActual()}`;
+      // Si se llega desde una casilla de la portada (/<estacion>#<fecha>), ir a ese día
+      if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    })
+    .catch((err) => {
+      console.error(err);
+      mejor.textContent = 'No se ha podido cargar la previsión. Prueba en unos minutos.';
+    });
+</script>
