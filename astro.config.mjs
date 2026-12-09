@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  // Dominio por decidir: hasta entonces, sin `site`
+  site: 'https://dondeesquiamos.es',
   build: {
     // CSS siempre en archivo aparte: la CSP de nginx solo permite estilos propios
     inlineStylesheets: 'never',

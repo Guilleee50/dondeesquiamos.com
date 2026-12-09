@@ -62,3 +62,11 @@ test('cada estación tiene id único y cotas con sentido', () => {
     assert.ok(e.alta.alt > e.base.alt, e.id);
   }
 });
+
+test('umbrales de viento elegidos (opción B): 45 / 70 / 85 km/h previstos', () => {
+  assert.equal(valorar(dia({ nieve72hCm: 35, rachaKmh: 44 })).nota, 5);
+  assert.equal(valorar(dia({ nieve72hCm: 35, rachaKmh: 65 })).nota, 4);
+  assert.equal(valorar(dia({ nieve72hCm: 35, rachaKmh: 70 })).nota, 3);
+  assert.equal(valorar(dia({ nieve72hCm: 35, rachaKmh: 84 })).nota, 3);
+  assert.equal(valorar(dia({ nieve72hCm: 35, rachaKmh: 85 })).nota, 1);
+});

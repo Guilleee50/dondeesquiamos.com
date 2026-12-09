@@ -13,12 +13,12 @@ export function getStaticPaths() {
 interface Props { estacion: Estacion }
 const { estacion } = Astro.props;
 ---
-<Layout title={`${estacion.nombre}: ¿buen día de esquí?`} description={`Nieve nueva, sol, viento y temperatura en ${estacion.nombre} los próximos 7 días, a ${cotas(estacion)}.`}>
+<Layout title={`${estacion.nombre}: ¿buen día de esquí? · ¿Dónde esquiamos?`} description={`Nieve nueva, sol, viento y temperatura en ${estacion.nombre} los próximos 7 días, a ${cotas(estacion)}.`}>
   <main data-estacion={estacion.id} class="flex min-h-dvh flex-col">
     <div class="px-6 pt-4 pb-8 lg:px-12 lg:pb-12">
       <div class="wrap flex flex-col gap-10 lg:gap-14">
         <header class="flex flex-wrap items-center justify-between gap-3">
-          <a href="/" class="logo text-lg font-black tracking-tight">esqui<span class="opacity-60">·</span>pirineo</a>
+          <a href="/" class="logo text-lg font-black tracking-tight">dondeesquiamos<span class="opacity-60">.es</span></a>
           <p data-estado class="text-[13px] opacity-80" aria-live="polite"></p>
         </header>
         <div class="flex flex-col gap-3">
