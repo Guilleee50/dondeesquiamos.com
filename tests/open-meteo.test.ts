@@ -57,3 +57,13 @@ test('resumen del día: nieve de las 72 h hasta las 9, horas de esquí de 9 a 17
   assert.equal(d.rachaKmh, 85);
   assert.equal(d.solHoras, 7);
 });
+
+test('lluvia del modelo con frío a nuestra altitud: no cuenta como lluvia', () => {
+  const alta = serie('2026-12-06', 24 * 5, {
+    '2026-12-08T12:00': { rain: 10, temperature_2m: -4 }, // «lluvia» a -4 °C: no
+    '2026-12-09T12:00': { rain: 3, temperature_2m: 3 }, // lluvia a 3 °C: sí
+  });
+  const d = resumirDia(serie('2026-12-06', 24 * 5), alta, '2026-12-09')!;
+  assert.equal(d.lluviaAltaMm, 3);
+  assert.equal(d.nieve72hCm, 0);
+});

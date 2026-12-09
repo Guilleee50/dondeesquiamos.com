@@ -63,6 +63,11 @@ ESTACIONES = {
     'ZD': ("Tosa d'Alp", 42.32213, 1.89716, 2478, False, True),
 }
 NEVADA_CM = 15
+# Prueba descartada (2026-12-09): con la temperatura corregida a la altitud, pasar la «lluvia» del
+# modelo con frío a nieve (0,7 cm/mm) y quitar la nieve por encima de 1 °C. CSI a 1 día con
+# best_match: Bonaigua 0,65 -> 0,57, Malniu 0,60 -> 0,68, Salòria 0,43 -> 0,30. La web usa la
+# nieve del modelo tal cual.
+CONVERTIR_LLUVIA_FRIA = False
 RACHA_KMH = 60
 MADRID = ZoneInfo('Europe/Madrid')
 
@@ -91,12 +96,12 @@ def socrata(dataset: str, where: str, select: str, path: Path):
 
 def prevision(codi: str, desde: str, hasta: str, datos: Path):
     _, lat, lon, alt, *_ = ESTACIONES[codi]
-    variables = [f'{v}_previous_day{n}' for v in ('snowfall', 'wind_gusts_10m', 'temperature_2m') for n in VISTA]
+    variables = [f'{v}_previous_day{n}' for v in ('snowfall', 'rain', 'wind_gusts_10m', 'temperature_2m') for n in VISTA]
     q = urllib.parse.urlencode({
         'latitude': lat, 'longitude': lon, 'elevation': alt, 'start_date': desde, 'end_date': hasta,
         'hourly': ','.join(variables), 'models': ','.join(MODELOS), 'timezone': 'GMT',
     })
-    r = get_json(f'https://previous-runs-api.open-meteo.com/v1/forecast?{q}', datos / f'prev_{codi}_{desde}_{hasta}.json')
+    r = get_json(f'https://previous-runs-api.open-meteo.com/v1/forecast?{q}', datos / f'prev2_{codi}_{desde}_{hasta}.json')
     if 'hourly' not in r:
         raise SystemExit(f'Open-Meteo: {r}')
     return r['hourly']
@@ -128,8 +133,12 @@ def nieve(codi, h, desde, hasta, datos):
     for m in MODELOS:
         for n in VISTA:
             serie = h.get(f'snowfall_previous_day{n}_{m}')
-            if not serie:
+            lluvia = h.get(f'rain_previous_day{n}_{m}')
+            temp = h.get(f'temperature_2m_previous_day{n}_{m}')
+            if not serie or not lluvia or not temp:
                 continue
+            if CONVERTIR_LLUVIA_FRIA:
+                serie = [None if s is None else (0 if (t or 0) > 1 else s + (r or 0) * 0.7) for s, r, t in zip(serie, lluvia, temp)]
             por_dia = defaultdict(float)
             vistos = defaultdict(int)
             for t, v in zip(h['time'], serie):
