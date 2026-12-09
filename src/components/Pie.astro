@@ -1,0 +1,17 @@
+---
+import { version } from '../../package.json';
+const year = new Date().getFullYear();
+---
+<footer class="space-y-1 text-xs text-muted">
+  <p>
+    Previsión de
+    <a class="underline underline-offset-2 hover:text-fg" href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a>
+    (<a class="underline underline-offset-2 hover:text-fg" href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="noopener">CC BY 4.0</a>).
+    El estado de las pistas y los remontes, en la web de cada estación.
+  </p>
+  <p>
+    © {year} · Hecho en Barcelona por
+    <a class="underline underline-offset-2 hover:text-fg" href="https://guillermojaume.dev/">Guillermo</a>
+    · v{version} · en pruebas
+  </p>
+</footer>

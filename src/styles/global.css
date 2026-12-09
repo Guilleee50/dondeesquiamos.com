@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+/* Archivo con ancho variable (titulares anchos). Solo latin: cubre el castellano */
+@font-face {
+  font-family: "Archivo";
+  src: url("@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+/*
+ * Colores con nombre de su función (bg-hero, text-muted, bg-nota-5...). Modo claro y oscuro
+ * se cambian aquí, no en cada componente.
+ *
+ * hero: la banda de arriba (azul noche alpina en los dos modos). sheet: la hoja de abajo.
+ * nota-1..5: escala de un solo color (azul hielo), de claro (mejor no) a intenso
+ * (excelente). Cada casilla lleva además su número: el color nunca va solo.
+ */
+@theme {
+  --font-sans: "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-hero: #0f2a4a;
+  --color-hero-fg: #f3f7fb;
+  --color-sheet: #ffffff;
+  --color-fg: #10202f;
+  --color-muted: #55636f;
+  --color-line: #e2e7ec;
+  --color-aviso: #b42318;
+
+  --color-nota-1: #edf1f5;
+  --color-nota-2: #c7d9ec;
+  --color-nota-3: #8db6de;
+  --color-nota-4: #3c7cc4;
+  --color-nota-5: #0d4796;
+  --color-nota-fg-1: #4b5866;
+  --color-nota-fg-2: #10202f;
+  --color-nota-fg-3: #0b1a2a;
+  --color-nota-fg-4: #ffffff;
+  --color-nota-fg-5: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-hero: #0b1d33;
+    --color-sheet: #11161c;
+    --color-fg: #eef3f8;
+    --color-muted: #a2adb8;
+    --color-line: #27313b;
+    --color-aviso: #ff8a7a;
+
+    --color-nota-1: #1b232c;
+    --color-nota-2: #20374f;
+    --color-nota-3: #285a8a;
+    --color-nota-4: #3e83cc;
+    --color-nota-5: #8cc3f5;
+    --color-nota-fg-1: #9aa6b2;
+    --color-nota-fg-2: #d8e4f0;
+    --color-nota-fg-3: #ffffff;
+    --color-nota-fg-4: #ffffff;
+    --color-nota-fg-5: #06192e;
+  }
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+.titular {
+  font-size: clamp(2.6rem, 13vw, 3.5rem);
+  line-height: 0.98;
+  font-weight: 900;
+  font-stretch: 112%;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 30rem;
+}
+
+@media (min-width: 64rem) {
+  .wrap {
+    max-width: 66rem;
+  }
+  .titular {
+    font-size: 5.5rem;
+    line-height: 0.95;
+  }
+}
+
+/* Estaciones fuera del forfait elegido (filtro «Mi forfait», ver index.astro) */
+main[data-filtro="trio"] [data-forfaits]:not([data-forfaits~="trio"]),
+main[data-filtro="trio"] [data-plan="todas"],
+main:not([data-filtro="trio"]) [data-plan="trio"] {
+  display: none;
+}
+
+.logo {
+  font-stretch: 115%;
+}
