@@ -70,6 +70,7 @@ function entre(h: Horaria, desde: string, hasta: string): number[] {
 }
 
 const suma = (s: Serie, is: number[]) => is.reduce((acc, i) => acc + (s[i] ?? 0), 0);
+const valores = (s: Serie, is: number[]) => is.map((i) => s[i]).filter((v): v is number => v != null);
 
 /**
  * Lluvia a NUESTRA altitud. Open-Meteo decide el tipo con la altura de su celda (más baja que la
@@ -77,8 +78,6 @@ const suma = (s: Serie, is: number[]) => is.reduce((acc, i) => acc + (s[i] ?? 0)
  * lluvia si a esa altitud hace más de LLUVIA_C. La nieve se deja como la da el modelo: pasar esa
  * «lluvia fría» a nieve se midió con tools/comparar-modelos.py y acertaba menos.
  */
-const valores = (s: Serie, is: number[]) => is.map((i) => s[i]).filter((v): v is number => v != null);
-
 export const LLUVIA_C = 1;
 
 function lluviaReal(h: Horaria): Serie {
