@@ -54,10 +54,15 @@ export const UMBRALES = {
   solAlgoH: 3,
   /** Nevando así durante el día: mala visibilidad */
   nevandoCm: 3,
-  rachaMolestaKmh: 40,
-  rachaFuerteKmh: 60,
-  /** Con rachas así es probable que cierren remontes de arriba */
-  rachaCierreKmh: 80,
+  /**
+   * Rachas PREVISTAS en la cima (los modelos exageran ~7 km/h): elegidas por el usuario con
+   * tools/umbrales-viento.py, la opción con menos falsas alarmas. Avisan de rachas MEDIDAS de
+   * 40, 60 y 80 km/h: detectan el 75 / 66 / 69 % con 29 / 12 / 23 % de falsas alarmas.
+   */
+  rachaMolestaKmh: 45,
+  rachaFuerteKmh: 70,
+  /** Con rachas así es probable que cierren remontes de arriba (80 medidas: referencia general, sin datos de cierres) */
+  rachaCierreKmh: 85,
   lluviaMm: 2,
   /** Por encima de esto en la cota alta, la nieve se vuelve pesada */
   calorAltaC: 4,

@@ -1,10 +1,11 @@
 /**
- * Datos de EJEMPLO para el paso 1 (diseño), mientras no hay previsión real: una borrasca del
+ * Datos de EJEMPLO (solo para las pruebas): una borrasca del
  * noroeste (más nieve en Aran y Andorra), sol después, un día de tramontana y un día de calor.
- * Desaparece en el paso 2.
+ *
  */
 import type { Dia } from './nota.ts';
 import type { Estacion } from './estaciones.ts';
+import { sumarDias } from './fechas.ts';
 
 interface Plantilla {
   /** Nieve en 24 h en la cota alta y la parte que cae en horas de esquí */
@@ -39,13 +40,13 @@ const VIENTO: Record<string, number> = {
 export function ejemplo(e: Estacion, hoy: string): Dia[] {
   const fn = NIEVE[e.id] ?? 1;
   const fv = VIENTO[e.id] ?? 1;
-  const gradiente = (e.cotaAlta - e.cotaBase) * 0.0065;
+  const gradiente = (e.alta.alt - e.base.alt) * 0.0065;
   // Nieve de cada día (24 h); antes de hoy, nada
   const caida = (i: number) => (i < 0 ? 0 : DIAS[i].nieve * fn);
   return DIAS.map((p, i) => {
     const nocheAnterior = (p.nieve - p.nevando) * fn;
     const nieve72h = caida(i - 1) + caida(i - 2) + caida(i - 3) + nocheAnterior;
-    const lluvia = p.lluvia * (e.cotaAlta < 2500 ? 1.5 : 0.5);
+    const lluvia = p.lluvia * (e.alta.alt < 2500 ? 1.5 : 0.5);
     return {
       fecha: sumarDias(hoy, i),
       nieve72hCm: Math.round(nieve72h),
@@ -59,10 +60,4 @@ export function ejemplo(e: Estacion, hoy: string): Dia[] {
       tempMaxBase: Math.round(p.tmax + gradiente),
     };
   });
-}
-
-export function sumarDias(fecha: string, n: number): string {
-  const d = new Date(`${fecha}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
 }

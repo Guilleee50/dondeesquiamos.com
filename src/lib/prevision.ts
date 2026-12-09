@@ -17,10 +17,12 @@ export interface Plan {
   dia: DiaValorado;
 }
 
-export function filas(datos: (e: Estacion) => Dia[], estaciones = ESTACIONES): Fila[] {
+/** `datos`: los días de cada estación (desdeOpenMeteo da un Map; los tests, una función) */
+export function filas(datos: ((e: Estacion) => Dia[]) | Map<string, Dia[]>, estaciones = ESTACIONES): Fila[] {
+  const de = typeof datos === 'function' ? datos : (e: Estacion) => datos.get(e.id) ?? [];
   return estaciones.map((estacion) => ({
     estacion,
-    dias: datos(estacion).map((dia) => ({ dia, v: valorar(dia) })),
+    dias: de(estacion).map((dia) => ({ dia, v: valorar(dia) })),
   }));
 }
 

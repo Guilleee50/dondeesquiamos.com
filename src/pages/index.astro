@@ -1,46 +1,28 @@
 ---
-// Portada: el mejor plan de la semana y la cuadrícula estaciones × días con la nota de cada uno
+// Portada: el mejor plan de la semana y la tabla estaciones × días con la nota de cada uno.
+// La previsión se pide en el navegador (/api/nieve) y se pinta con src/lib/vista.ts
 import Layout from '../layouts/Layout.astro';
-import Aviso from '../components/Ejemplo.astro';
 import Pie from '../components/Pie.astro';
 import { FORFAITS } from '../lib/estaciones';
-import { ejemplo } from '../lib/ejemplo';
-import { diaCorto, diaFrase, esFinde, hoyMadrid } from '../lib/fechas';
-import { NOMBRE_NOTA, resumen, type Nota } from '../lib/nota';
-import { filas, mejorPlan, type Fila } from '../lib/prevision';
+import { NOMBRE_NOTA, type Nota } from '../lib/nota';
 import { CLASE_NOTA } from '../lib/estilo';
 
-const hoy = hoyMadrid();
-const fs = filas((e) => ejemplo(e, hoy));
-const planes = [
-  { id: 'todas', plan: mejorPlan(fs) },
-  { id: 'trio', plan: mejorPlan(fs, 'trio') },
-];
-const dias = fs[0].dias.map((d) => d.dia.fecha);
 const notas: Nota[] = [5, 4, 3, 2, 1];
-
-/** El mejor día de una estación, para la lista de debajo de la cuadrícula */
-const mejorDe = (f: Fila) => mejorPlan([f])!.dia;
 ---
 <Layout>
   <main data-filtro="todas" class="flex min-h-dvh flex-col">
     <div class="px-6 pt-4 pb-8 lg:px-12 lg:pb-12">
       <div class="wrap flex flex-col gap-10 lg:gap-14">
         <header class="flex flex-wrap items-center justify-between gap-3">
-          <a href="/" class="logo text-lg font-black tracking-tight">esqui<span class="opacity-60">·</span>pirineo</a>
-          <Aviso />
+          <a href="/" class="logo text-lg font-black tracking-tight">dondeesquiamos<span class="opacity-60">.com</span></a>
+          <p data-estado class="text-[13px] opacity-80" aria-live="polite"></p>
         </header>
 
         <div class="flex flex-col gap-4">
           <h1 class="text-[15px] font-semibold lg:text-base">¿Dónde esquiamos esta semana?</h1>
-          {planes.map(({ id, plan }) => plan && (
-            <div data-plan={id} class="flex flex-col gap-3">
-              <p class="titular">{diaFrase(plan.dia.dia.fecha, hoy)}, {plan.estacion.nombre}</p>
-              <p class="text-lg lg:text-xl">
-                <span class="font-bold">{NOMBRE_NOTA[plan.dia.v.nota]}:</span> {resumen(plan.dia.v)}
-              </p>
-            </div>
-          ))}
+          <div data-plan="todas" class="flex flex-col gap-3"><p class="text-lg">Cargando previsión…</p></div>
+          <div data-plan="trio" class="flex flex-col gap-3"><p class="text-lg">Cargando previsión…</p></div>
+          <noscript><p>Hace falta JavaScript para ver la previsión.</p></noscript>
         </div>
 
         <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Qué estaciones ver">
@@ -54,43 +36,8 @@ const mejorDe = (f: Fila) => mejorPlan([f])!.dia;
       <div class="wrap flex flex-col gap-8 lg:gap-10">
         <section aria-labelledby="t-semana">
           <h2 id="t-semana" class="px-2 text-sm font-bold text-muted lg:px-0">Nota de cada día, de 1 a 5</h2>
-          <table class="mt-3 w-full table-fixed border-separate border-spacing-[3px] text-center">
-            <thead>
-              <tr>
-                <th scope="col" class="w-[34%] text-left text-xs font-semibold text-muted lg:w-[26%]"><span class="sr-only">Estación</span></th>
-                {dias.map((f) => {
-                  const d = diaCorto(f);
-                  return (
-                    <th scope="col" class:list={['pb-1 text-xs font-semibold capitalize', esFinde(f) ? 'text-fg' : 'text-muted']}>
-                      {d.semana}<br /><span class="text-sm font-bold">{d.numero}</span>
-                    </th>
-                  );
-                })}
-              </tr>
-            </thead>
-            <tbody>
-              {fs.map((f) => (
-                <tr data-forfaits={f.estacion.forfait.join(' ')}>
-                  <th scope="row" class="py-1 pr-1 text-left align-middle">
-                    <a href={`/${f.estacion.id}`} class="block leading-tight hover:underline">
-                      <span class="block text-sm font-bold lg:text-base">{f.estacion.nombre}</span>
-                      <span class="block text-xs font-normal text-muted">{f.estacion.cotaBase}–{f.estacion.cotaAlta} m</span>
-                    </a>
-                  </th>
-                  {f.dias.map((d) => (
-                    <td class="p-0">
-                      <a
-                        href={`/${f.estacion.id}#${d.dia.fecha}`}
-                        title={`${NOMBRE_NOTA[d.v.nota]}: ${resumen(d.v)}`}
-                        aria-label={`${diaCorto(d.dia.fecha).semana} ${diaCorto(d.dia.fecha).numero}, ${f.estacion.nombre}: ${d.v.nota} de 5, ${NOMBRE_NOTA[d.v.nota]}. ${resumen(d.v)}`}
-                        class:list={['flex h-11 items-center justify-center rounded-md text-base font-black lg:h-14 lg:text-lg', CLASE_NOTA[d.v.nota]]}
-                      >{d.v.nota}</a>
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div id="tabla"></div>
+          <p id="lejanos" class="mt-3 px-2 text-xs text-muted empty:hidden lg:px-0"></p>
           <ul class="mt-4 flex flex-wrap gap-x-4 gap-y-2 px-2 text-xs text-muted lg:px-0" aria-label="Leyenda">
             {notas.map((n) => (
               <li class="flex items-center gap-1.5">
@@ -103,26 +50,12 @@ const mejorDe = (f: Fila) => mejorPlan([f])!.dia;
 
         <section aria-labelledby="t-cada" class="px-2 lg:px-0">
           <h2 id="t-cada" class="text-sm font-bold text-muted">El mejor día de cada estación</h2>
-          <ul class="mt-3 divide-y divide-line">
-            {fs.map((f) => {
-              const d = mejorDe(f);
-              return (
-                <li data-forfaits={f.estacion.forfait.join(' ')}>
-                  <a href={`/${f.estacion.id}`} class="flex items-center gap-3 py-3 hover:opacity-80">
-                    <span class:list={['inline-flex size-9 shrink-0 items-center justify-center rounded-md font-black', CLASE_NOTA[d.v.nota]]}>{d.v.nota}</span>
-                    <span class="min-w-0">
-                      <span class="block font-bold">{f.estacion.nombre} <span class="font-normal text-muted">· {diaFrase(d.dia.fecha, hoy).toLowerCase()}</span></span>
-                      <span class="block text-sm text-muted">{resumen(d.v)}</span>
-                    </span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+          <ul id="mejores" class="mt-3 divide-y divide-line"></ul>
         </section>
 
         <p class="px-2 text-sm text-muted lg:px-0">
-          La nota es para fuera pista y solo mira el tiempo: nieve nueva, sol, viento y temperatura.
+          La nota es para fuera pista y solo mira el tiempo en lo alto de cada estación: nieve de las
+          últimas 72 h, sol y rachas de 9 a 17 h, y temperatura.
           <strong class="text-fg">No mira el peligro de aludes</strong>: antes de salir de pista, el boletín oficial (enlace en cada estación).
         </p>
 
@@ -133,6 +66,10 @@ const mejorDe = (f: Fila) => mejorPlan([f])!.dia;
 </Layout>
 
 <script>
+  import { cargar, horaActual } from '../lib/cargar';
+  import { mejorPlan } from '../lib/prevision';
+  import { htmlMejores, htmlNotaLejanos, htmlPlan, htmlTabla } from '../lib/vista';
+
   // Filtro «Mi forfait»: se guarda en este navegador
   const CLAVE = 'esqui-filtro';
   const main = document.querySelector('main')!;
@@ -147,7 +84,21 @@ const mejorDe = (f: Fila) => mejorPlan([f])!.dia;
     try { localStorage.setItem(CLAVE, filtro); } catch {}
   }));
   try {
-    const guardado = localStorage.getItem(CLAVE);
-    if (guardado === 'trio') elegir(guardado);
+    if (localStorage.getItem(CLAVE) === 'trio') elegir('trio');
   } catch {}
+
+  const estado = document.querySelector<HTMLElement>('[data-estado]')!;
+  const planes = document.querySelectorAll<HTMLElement>('[data-plan]');
+  cargar()
+    .then(({ hoy, filas }) => {
+      planes.forEach((p) => (p.innerHTML = htmlPlan(mejorPlan(filas, p.dataset.plan === 'trio' ? 'trio' : undefined), hoy)));
+      document.getElementById('tabla')!.innerHTML = htmlTabla(filas, hoy);
+      document.getElementById('lejanos')!.innerHTML = htmlNotaLejanos(hoy);
+      document.getElementById('mejores')!.innerHTML = htmlMejores(filas, hoy);
+      estado.textContent = `Previsión de las ${horaActual()}`;
+    })
+    .catch((err) => {
+      console.error(err);
+      planes.forEach((p) => (p.innerHTML = '<p class="text-lg">No se ha podido cargar la previsión. Prueba en unos minutos.</p>'));
+    });
 </script>
