@@ -5,6 +5,10 @@
 - **0.X.0**: algo nuevo que se nota (una función, un cambio de diseño, otra fuente de datos).
 - **0.X.Y**: arreglos y ajustes.
 
+## 0.1.1 — sin publicar
+
+- Astro 7.5 y Vite 8 (antes Astro 6.4): corrige las vulnerabilidades conocidas de Astro y sus dependencias. La web se ve exactamente igual (comparada píxel a píxel en móvil y ordenador, modo claro y oscuro).
+
 ## 0.1.0 — sin publicar
 
 - Primera versión: qué estación del Pirineo tiene mejor día de esquí los próximos 7 días, pensado para fuera pista. Nota de 1 a 5 por estación y día con el motivo (nieve nueva, sol, viento, temperatura).
