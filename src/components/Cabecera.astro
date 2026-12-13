@@ -1,0 +1,30 @@
+---
+// Barra de arriba sobre la cabecera oscura: logo, enlaces de la portada y, a la derecha, lo que
+// pase cada página (filtro o botón)
+import { icono } from '../lib/iconos';
+
+interface Props { enlaces?: boolean }
+const { enlaces = false } = Astro.props;
+const secciones = [
+  ['#estaciones', 'Estaciones'],
+  ['#semana', 'La semana'],
+  ['#aludes', 'Aludes'],
+];
+---
+<header class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+  <a href="/" class="flex items-center gap-2.5" aria-label="¿Dónde esquiamos? Inicio">
+    <span class="inline-flex size-10 items-center justify-center rounded-xl bg-acento text-acento-fg" set:html={icono('montana', 'size-6')} />
+    <span class="leading-none">
+      <span class="logo block text-lg font-bold tracking-tight">dondeesquiamos</span>
+      <span class="mt-1 block text-[10px] font-semibold tracking-[0.2em] uppercase opacity-70">Pirineo · fuera pista</span>
+    </span>
+  </a>
+  {enlaces && (
+    <nav class="hidden lg:block" aria-label="Secciones">
+      <ul class="flex gap-8 text-sm">
+        {secciones.map(([href, texto]) => <li><a href={href} class="opacity-85 hover:opacity-100 hover:underline underline-offset-8">{texto}</a></li>)}
+      </ul>
+    </nav>
+  )}
+  <slot />
+</header>

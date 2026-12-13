@@ -1,15 +1,21 @@
 ---
 // Peligro de aludes: siempre el boletín oficial. La web no da un nivel propio
 import type { Estacion } from '../lib/estaciones';
+import { icono } from '../lib/iconos';
 
 interface Props { estacion: Estacion }
 const { estacion } = Astro.props;
 ---
-<section class="rounded-2xl border-2 border-aviso/60 p-4 lg:p-5" aria-label="Peligro de aludes">
-  <p class="font-bold">¿Vas a salir de pista?</p>
-  <p class="mt-1 text-sm text-muted">
-    Mira antes el boletín de peligro de aludes de
-    <a class="font-semibold text-fg underline underline-offset-2" href={estacion.aludes.url} rel="noopener">{estacion.aludes.fuente}</a>.
-    La nota de esta web solo mira el tiempo: no dice si una pala es segura.
-  </p>
+<section class="flex flex-col gap-4 rounded-3xl bg-hero p-6 text-hero-fg sm:flex-row sm:items-center sm:justify-between lg:p-8" aria-label="Peligro de aludes">
+  <div class="flex gap-4">
+    <span class="mt-0.5 shrink-0 text-acento" set:html={icono('escudo', 'size-7')} />
+    <div>
+      <p class="text-lg font-bold">¿Vas a salir de pista?</p>
+      <p class="mt-1 max-w-xl text-sm opacity-85">
+        Mira antes el boletín de peligro de aludes de {estacion.aludes.fuente}.
+        La nota de esta web solo mira el tiempo: no dice si una pala es segura.
+      </p>
+    </div>
+  </div>
+  <a class="boton boton-acento shrink-0 self-start sm:self-auto" href={estacion.aludes.url} rel="noopener">Boletín de aludes <Fragment set:html={icono('externo', 'size-4')} /></a>
 </section>

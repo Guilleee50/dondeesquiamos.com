@@ -13,7 +13,9 @@
  * Colores con nombre de su función (bg-hero, text-muted, bg-nota-5...). Modo claro y oscuro
  * se cambian aquí, no en cada componente.
  *
- * hero: la banda de arriba (azul noche alpina en los dos modos). sheet: la hoja de abajo.
+ * hero: la banda de arriba (azul noche alpina en los dos modos). sheet: el fondo de la página.
+ * tarjeta: las cajas claras sobre sheet. acento: verde menta de botones y titulares (con texto
+ * acento-fg encima).
  * nota-1..5: escala de un solo color (azul hielo), de claro (mejor no) a intenso
  * (excelente). Cada casilla lleva además su número: el color nunca va solo.
  */
@@ -22,13 +24,19 @@
 
   --color-hero: #0f2a4a;
   --color-hero-fg: #f3f7fb;
-  --color-sheet: #ffffff;
+  --color-sheet: #f5f9fb;
+  --color-tarjeta: #e8f1f6;
+  --color-tarjeta-borde: #d3e2eb;
+  --color-acento: #8fe6d5;
+  --color-acento-fg: #0b2440;
+  /* Menta legible sobre sheet (antetítulos y enlaces) */
+  --color-marca: #0f766e;
   --color-fg: #10202f;
   --color-muted: #55636f;
   --color-line: #e2e7ec;
   --color-aviso: #b42318;
 
-  --color-nota-1: #edf1f5;
+  --color-nota-1: #ffffff;
   --color-nota-2: #c7d9ec;
   --color-nota-3: #8db6de;
   --color-nota-4: #3c7cc4;
@@ -43,13 +51,16 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --color-hero: #0b1d33;
-    --color-sheet: #11161c;
+    --color-sheet: #0d141b;
+    --color-tarjeta: #15202a;
+    --color-tarjeta-borde: #24333f;
+    --color-marca: #8fe6d5;
     --color-fg: #eef3f8;
     --color-muted: #a2adb8;
     --color-line: #27313b;
     --color-aviso: #ff8a7a;
 
-    --color-nota-1: #1b232c;
+    --color-nota-1: #233140;
     --color-nota-2: #20374f;
     --color-nota-3: #285a8a;
     --color-nota-4: #3e83cc;
@@ -67,12 +78,19 @@
 }
 
 .titular {
-  font-size: clamp(2.6rem, 13vw, 3.5rem);
-  line-height: 0.98;
-  font-weight: 900;
-  font-stretch: 112%;
-  letter-spacing: -0.03em;
+  font-size: clamp(2.5rem, 12vw, 3.4rem);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.035em;
   text-wrap: balance;
+}
+
+/* Texto pequeño en mayúsculas espaciadas encima de cada título («LAS ESTACIONES») */
+.antetitulo {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
 }
 
 .wrap {
@@ -81,13 +99,85 @@
   max-width: 30rem;
 }
 
+@media (min-width: 40rem) {
+  .wrap {
+    max-width: 44rem;
+  }
+}
+
 @media (min-width: 64rem) {
   .wrap {
-    max-width: 66rem;
+    max-width: 72rem;
   }
   .titular {
-    font-size: 5.5rem;
-    line-height: 0.95;
+    font-size: 4.6rem;
+    line-height: 0.98;
+  }
+}
+
+/* Tarjeta de cristal de la cabecera (gráfica de la semana) */
+.cristal {
+  background: rgb(255 255 255 / 0.07);
+  border: 1px solid rgb(255 255 255 / 0.22);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 20px 60px rgb(3 12 24 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+.cristal-dato {
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(255 255 255 / 0.16);
+}
+
+/* Botones: menta relleno y borde claro (sobre la cabecera) o del color del texto (sobre sheet) */
+.boton {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding-inline: 1.25rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: transform 0.15s, background-color 0.15s;
+}
+.boton:hover {
+  transform: translateY(-1px);
+}
+.boton-acento {
+  background: var(--color-acento);
+  color: var(--color-acento-fg);
+  box-shadow: 0 6px 20px rgb(143 230 213 / 0.25);
+}
+.boton-borde {
+  border: 1px solid currentColor;
+}
+.boton-borde:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+
+/* Flecha en círculo de las tarjetas */
+.flecha {
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid var(--color-tarjeta-borde);
+  transition: background-color 0.15s, color 0.15s;
+}
+.group:hover .flecha {
+  background: var(--color-acento);
+  border-color: var(--color-acento);
+  color: var(--color-acento-fg);
+}
+
+/* Montañas detrás del texto de la cabecera: se oscurecen por la izquierda para leer bien */
+.velo {
+  background: linear-gradient(180deg, rgb(8 26 48 / 0.55) 0%, rgb(8 26 48 / 0.15) 45%, rgb(8 26 48 / 0.75) 100%);
+}
+@media (min-width: 64rem) {
+  .velo {
+    background: linear-gradient(90deg, rgb(8 26 48 / 0.85) 0%, rgb(8 26 48 / 0.35) 50%, rgb(8 26 48 / 0.1) 100%);
   }
 }
 

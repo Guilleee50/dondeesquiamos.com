@@ -5,6 +5,13 @@
 - **0.X.0**: algo nuevo que se nota (una función, un cambio de diseño, otra fuente de datos).
 - **0.X.Y**: arreglos y ajustes.
 
+## 0.2.0 — sin publicar
+
+- Diseño nuevo: cabecera azul noche con montañas nevadas y un brillo de aurora, titular grande («Hoy, Baqueira Beret.») y botones en verde menta.
+- Tarjeta con la gráfica de la semana de la mejor estación: la nota de cada día (con su número), discontinua en los días orientativos, y la nieve, el sol y las rachas del mejor día. También en la página de cada estación.
+- Una tarjeta por estación con su mejor día (en el móvil, en filas compactas), la tabla de la semana en su propia tarjeta, qué mira la nota y los boletines de aludes de las tres zonas en la portada.
+- El filtro «Mi forfait» pasa a la barra de arriba.
+
 ## 0.1.1 — sin publicar
 
 - Astro 7.5 y Vite 8 (antes Astro 6.4): corrige las vulnerabilidades conocidas de Astro y sus dependencias. La web se ve exactamente igual (comparada píxel a píxel en móvil y ordenador, modo claro y oscuro).
