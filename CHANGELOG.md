@@ -5,6 +5,12 @@
 - **0.X.0**: algo nuevo que se nota (una función, un cambio de diseño, otra fuente de datos).
 - **0.X.Y**: arreglos y ajustes.
 
+## 0.3.0 — sin publicar
+
+- Reseñas del día: quien está esquiando cuenta cómo está la estación hoy, con una nota de 1 a 5, el tipo de nieve (polvo, dura, primavera, costra, hielo) y un comentario corto. Las escriben esquiadores invitados (enlace personal) y las puede leer cualquiera.
+- En cada estación, «Hoy en la estación»: la media de hoy comparada con la nota de la previsión, cada reseña y las de los últimos 7 días. Los invitados ven ahí el formulario para publicar, corregir o borrar la suya del día.
+- En la portada, la reseña de hoy en la tarjeta de cada estación y las últimas reseñas.
+
 ## 0.2.0 — sin publicar
 
 - Diseño nuevo: cabecera azul noche con montañas nevadas y un brillo de aurora, titular grande («Hoy, Baqueira Beret.») y botones en verde menta.
