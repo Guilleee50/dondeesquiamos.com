@@ -78,7 +78,17 @@ const cifras: [Icono, string, string][] = [
             <p class="max-w-sm text-sm text-muted">Nieve nueva, sol, viento y temperatura en lo alto de cada estación, de 9 a 17 h. Pulsa una para ver sus siete días.</p>
             <a href="#semana" class="boton boton-borde self-start text-sm lg:self-auto">Toda la semana <Fragment set:html={icono('flecha', 'size-4')} /></a>
           </div>
-          <ul id="estaciones-lista" class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4"></ul>
+          <ul class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
+            <li id="estaciones-lista" class="contents"></li>
+            <li>
+              <a href="#semana" class="group flex h-full min-h-48 flex-col gap-3 rounded-3xl bg-hero p-5 text-hero-fg transition hover:-translate-y-0.5 hover:shadow-lg">
+                <span class="inline-flex size-11 items-center justify-center rounded-xl bg-white/10 text-acento" set:html={icono('calendario', 'size-6')} />
+                <span class="text-lg leading-tight font-bold">Toda la semana, día a día</span>
+                <span class="text-sm opacity-80">La nota de cada estación los próximos 7 días, en una tabla.</span>
+                <span class="flecha mt-auto border-white/25" set:html={icono('flecha', 'size-4')} />
+              </a>
+            </li>
+          </ul>
         </section>
 
         <section id="semana" aria-labelledby="t-semana" class="scroll-mt-6 rounded-3xl border border-tarjeta-borde bg-tarjeta px-2 py-6 sm:px-5 lg:p-10">
@@ -174,7 +184,7 @@ const cifras: [Icono, string, string][] = [
         const fila = filas.find((f) => f.estacion.id === plan?.estacion.id);
         p.innerHTML = `<div class="flex flex-col gap-5">${htmlPlan(plan, hoy)}</div>${fila ? htmlTarjetaSemana(fila, hoy, `grafica-${p.dataset.plan}`) : ''}`;
       });
-      document.getElementById('estaciones-lista')!.innerHTML = htmlEstaciones(filas, hoy);
+      document.getElementById('estaciones-lista')!.outerHTML = htmlEstaciones(filas, hoy);
       document.getElementById('tabla')!.innerHTML = htmlTabla(filas, hoy);
       document.getElementById('lejanos')!.innerHTML = htmlNotaLejanos(hoy);
       estado.textContent = `Previsión de las ${horaActual()}`;

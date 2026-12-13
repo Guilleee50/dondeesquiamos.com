@@ -51,12 +51,15 @@ const brillo = variante === 'noche' ? ['#5fe0c8', '#3a7bd5'] : ['#ffd29a', '#f08
   <!-- Sierra del fondo -->
   <path d="M0 430 L120 360 L210 395 L330 300 L430 370 L520 330 L600 380 L700 320 L760 350 L1200 330 L1200 600 L0 600 Z" fill={`url(#${id}-lejos)`} opacity="0.55" />
 
+  <g transform="translate(-230 0)">
   <!-- Pico principal: cara iluminada, cara en sombra y nieve -->
-  <path d="M470 600 L640 360 L700 300 L760 230 L830 150 L880 215 L940 260 L1010 330 L1090 380 L1200 430 L1200 600 Z" fill={`url(#${id}-sombra)`} />
+  <path d="M470 600 L640 360 L700 300 L760 230 L830 150 L880 215 L940 260 L1010 330 L1090 380 L1200 430 L1430 520 L1430 600 Z" fill={`url(#${id}-sombra)`} />
   <path d="M470 600 L640 360 L700 300 L760 230 L830 150 L815 230 L790 300 L760 380 L720 470 L690 600 Z" fill={`url(#${id}-luz)`} />
   <path d="M830 150 L760 230 L735 262 L770 250 L790 272 L812 238 L835 262 L862 242 L892 268 L880 215 Z" fill="#eef5fb" />
   <path d="M830 150 L815 230 L812 238 L835 262 L862 242 L892 268 L880 215 Z" fill="#c8d9e8" />
   <path d="M760 230 L700 300 L690 318 L722 300 L735 262 Z" fill="#eef5fb" opacity="0.85" />
+
+  </g>
 
   <!-- Pico secundario a la derecha -->
   <path d="M940 600 L1040 410 L1100 330 L1150 380 L1200 360 L1200 600 Z" fill={`url(#${id}-sombra)`} />
