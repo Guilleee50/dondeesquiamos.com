@@ -21,7 +21,7 @@ test('titular y listas', () => {
   assert.match(htmlPlan(undefined, '2026-12-09'), /No hay previsión/);
   const tarjetas = htmlEstaciones(fs, '2026-12-09');
   assert.equal(tarjetas.match(/<li data-forfaits/g)?.length, 7);
-  assert.equal(tarjetas.match(/>Trio-Pyrénées</g)?.length, 3);
+  assert.equal(tarjetas.match(/Trio-Pyrénées/g)?.length, 6, "chip en tarjeta y texto en móvil");
   const dias = htmlDias(fs[6], '2026-12-09');
   assert.equal(dias.match(/<li id="2026-12-/g)?.length, 7);
   assert.match(dias, /Hoy ·/);
