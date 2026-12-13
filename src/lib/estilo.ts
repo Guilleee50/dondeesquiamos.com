@@ -8,3 +8,12 @@ export const CLASE_NOTA: Record<Nota, string> = {
   4: 'bg-nota-4 text-nota-fg-4',
   5: 'bg-nota-5 text-nota-fg-5',
 };
+
+/** Lo mismo para la nota elegida en el formulario de reseñas (radio marcado) */
+export const CLASE_NOTA_MARCADA: Record<Nota, string> = {
+  1: 'peer-checked:bg-nota-1 peer-checked:text-nota-fg-1',
+  2: 'peer-checked:bg-nota-2 peer-checked:text-nota-fg-2',
+  3: 'peer-checked:bg-nota-3 peer-checked:text-nota-fg-3',
+  4: 'peer-checked:bg-nota-4 peer-checked:text-nota-fg-4',
+  5: 'peer-checked:bg-nota-5 peer-checked:text-nota-fg-5',
+};

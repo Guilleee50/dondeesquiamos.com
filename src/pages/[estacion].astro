@@ -53,6 +53,18 @@ const { estacion } = Astro.props;
     <div class="flex-1 px-4 pt-10 pb-10 text-fg lg:px-12 lg:pt-16">
       <div class="wrap flex flex-col gap-10 lg:gap-14">
         <Aludes estacion={estacion} />
+        <section id="resenas" aria-labelledby="t-resenas" class="scroll-mt-6">
+          <p class="antetitulo px-2 text-marca lg:px-0">Hoy en la estación</p>
+          <h2 id="t-resenas" class="mt-2 px-2 text-3xl leading-tight font-bold tracking-tight lg:px-0 lg:text-4xl">Lo que cuentan los que están allí.</h2>
+          <div class="mt-6 grid items-start gap-6 lg:grid-cols-2 lg:gap-8">
+            <div id="resenas-lista" aria-live="polite"><p class="text-sm text-muted">Cargando reseñas…</p></div>
+            <div id="resenas-form">
+              <p class="rounded-3xl border border-tarjeta-borde bg-tarjeta p-5 text-sm text-muted">
+                Las reseñas las escriben esquiadores invitados: cuentan cómo está la estación el mismo día que van.
+              </p>
+            </div>
+          </div>
+        </section>
         <section aria-labelledby="t-dias">
           <p class="antetitulo px-2 text-marca lg:px-0">Día a día</p>
           <h2 id="t-dias" class="mt-2 px-2 text-3xl leading-tight font-bold tracking-tight lg:px-0 lg:text-4xl">Los próximos siete días.</h2>
@@ -70,12 +82,98 @@ const { estacion } = Astro.props;
 <script>
   import { cargar, horaActual } from '../lib/cargar';
   import { estacionPorId } from '../lib/estaciones';
+  import { hoyMadrid } from '../lib/fechas';
+  import type { Nota } from '../lib/nota';
+  import { MAX_COMENTARIO, type Nieve } from '../lib/resenas';
+  import { borrarResena, cargarResenas, guardarResena, type EstadoResenas } from '../lib/resenas-cliente';
   import { htmlDias, htmlMejorDia, htmlTarjetaSemana } from '../lib/vista';
+  import { htmlFormulario, htmlResenasEstacion } from '../lib/vista-resenas';
 
   const estacion = estacionPorId(document.querySelector('main')!.dataset.estacion)!;
   const mejor = document.getElementById('mejor')!;
+
+  // --- Reseñas del día ---
+  const lista = document.getElementById('resenas-lista')!;
+  const zonaForm = document.getElementById('resenas-form')!;
+  let estado: EstadoResenas | null = null;
+  let prevista: Nota | undefined;
+
+  /** La lista; con `form`, también el formulario (se rehace: pierde lo que hubiera escrito) */
+  function pintarResenas(form = true) {
+    if (!estado) return;
+    const hoy = hoyMadrid();
+    lista.innerHTML = htmlResenasEstacion(estado.resenas, estacion.id, hoy, prevista);
+    if (!form || !estado.yo) return;
+    const mia = estado.resenas.find((r) => r.mia && r.estacion === estacion.id && r.fecha === hoy);
+    zonaForm.innerHTML = htmlFormulario(estacion.nombre, estado.yo.nombre, mia);
+    prepararFormulario();
+  }
+
+  function prepararFormulario() {
+    const form = document.getElementById('form-resena') as HTMLFormElement;
+    const mensaje = form.querySelector<HTMLElement>('[data-mensaje]')!;
+    const texto = form.elements.namedItem('comentario') as HTMLTextAreaElement;
+    const contador = form.querySelector<HTMLElement>('[data-contador]')!;
+    texto.addEventListener('input', () => (contador.textContent = `${[...texto.value].length}/${MAX_COMENTARIO}`));
+
+    const fallo = (err: unknown) => {
+      const status = (err as { status?: number }).status;
+      mensaje.textContent =
+        status === 401
+          ? 'Tu invitación ya no vale en este navegador. Pide otra a quien te la mandó.'
+          : status === 429
+            ? 'Demasiados intentos seguidos. Espera un minuto.'
+            : 'No se ha podido guardar. Prueba de nuevo en un momento.';
+    };
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const datos = new FormData(form);
+      const nota = Number(datos.get('nota'));
+      const nieve = datos.get('nieve') as Nieve | null;
+      if (!nota || !nieve) {
+        mensaje.textContent = 'Elige una nota y cómo está la nieve.';
+        return;
+      }
+      const boton = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+      boton.disabled = true;
+      mensaje.textContent = '';
+      try {
+        estado!.resenas = await guardarResena(estacion.id, { nota: nota as Nota, nieve, comentario: texto.value });
+        pintarResenas();
+        document.querySelector<HTMLElement>('#form-resena [data-mensaje]')!.textContent = '¡Gracias! Reseña publicada.';
+      } catch (err) {
+        fallo(err);
+        boton.disabled = false;
+      }
+    });
+
+    form.querySelector('[data-borrar]')?.addEventListener('click', async () => {
+      if (!confirm('¿Borrar tu reseña de hoy?')) return;
+      try {
+        await borrarResena(estacion.id);
+        estado = await cargarResenas();
+        pintarResenas();
+      } catch (err) {
+        fallo(err);
+      }
+    });
+  }
+
+  cargarResenas()
+    .then((e) => {
+      estado = e;
+      pintarResenas();
+    })
+    .catch((err) => {
+      console.error(err);
+      lista.innerHTML = '<p class="text-sm text-muted">No se han podido cargar las reseñas. Prueba en unos minutos.</p>';
+    });
+
   cargar([estacion])
     .then(({ hoy, filas: [fila] }) => {
+      prevista = fila.dias.find((d) => d.dia.fecha === hoy)?.v.nota;
+      pintarResenas(false);
       mejor.innerHTML = htmlMejorDia(fila, hoy);
       document.getElementById('grafica')!.innerHTML = htmlTarjetaSemana(fila, hoy, 'grafica');
       document.getElementById('dias')!.innerHTML = htmlDias(fila, hoy);

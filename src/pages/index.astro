@@ -91,6 +91,15 @@ const cifras: [Icono, string, string][] = [
           </ul>
         </section>
 
+        <section id="ultimas" aria-labelledby="t-ultimas" class="hidden scroll-mt-6">
+          <div class="px-2 lg:px-0">
+            <p class="antetitulo text-marca">Desde las pistas</p>
+            <h2 id="t-ultimas" class="mt-2 text-3xl leading-tight font-bold tracking-tight lg:text-4xl">Lo que cuentan los que han ido.</h2>
+            <p class="mt-2 max-w-xl text-sm text-muted">Reseñas de esquiadores invitados, del mismo día que fueron. Las de los últimos 7 días.</p>
+          </div>
+          <ul id="ultimas-lista" class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4"></ul>
+        </section>
+
         <section id="semana" aria-labelledby="t-semana" class="scroll-mt-6 rounded-3xl border border-tarjeta-borde bg-tarjeta px-2 py-6 sm:px-5 lg:p-10">
           <div class="px-2 lg:px-0">
             <p class="antetitulo text-marca">La semana</p>
@@ -157,6 +166,10 @@ const cifras: [Icono, string, string][] = [
   import { cargar, horaActual } from '../lib/cargar';
   import { mejorPlan } from '../lib/prevision';
   import { htmlEstaciones, htmlNotaLejanos, htmlPlan, htmlTabla, htmlTarjetaSemana } from '../lib/vista';
+  import { hoyMadrid } from '../lib/fechas';
+  import { cargarResenas } from '../lib/resenas-cliente';
+  import type { Resena } from '../lib/resenas';
+  import { htmlResenaTarjeta, htmlUltimas } from '../lib/vista-resenas';
 
   // Filtro «Mi forfait»: se guarda en este navegador
   const CLAVE = 'esqui-filtro';
@@ -175,6 +188,24 @@ const cifras: [Icono, string, string][] = [
     if (localStorage.getItem(CLAVE) === 'trio') elegir('trio');
   } catch {}
 
+  // Reseñas: llegan aparte de la previsión; la línea de cada tarjeta se rellena cuando están las dos
+  let resenas: Resena[] | null = null;
+  function pintarResenasTarjetas() {
+    if (!resenas) return;
+    const hoy = hoyMadrid();
+    document.querySelectorAll<HTMLElement>('[data-resena-hoy]').forEach((p) => (p.innerHTML = htmlResenaTarjeta(resenas!, p.dataset.resenaHoy!, hoy)));
+  }
+  cargarResenas()
+    .then((e) => {
+      resenas = e.resenas;
+      if (resenas.length) {
+        document.getElementById('ultimas-lista')!.innerHTML = htmlUltimas(resenas, hoyMadrid());
+        document.getElementById('ultimas')!.classList.remove('hidden');
+      }
+      pintarResenasTarjetas();
+    })
+    .catch((err) => console.error(err));
+
   const estado = document.querySelector<HTMLElement>('[data-estado]')!;
   const planes = document.querySelectorAll<HTMLElement>('[data-plan]');
   cargar()
@@ -185,6 +216,7 @@ const cifras: [Icono, string, string][] = [
         p.innerHTML = `<div class="flex flex-col gap-5">${htmlPlan(plan, hoy)}</div>${fila ? htmlTarjetaSemana(fila, hoy, `grafica-${p.dataset.plan}`) : ''}`;
       });
       document.getElementById('estaciones-lista')!.outerHTML = htmlEstaciones(filas, hoy);
+      pintarResenasTarjetas();
       document.getElementById('tabla')!.innerHTML = htmlTabla(filas, hoy);
       document.getElementById('lejanos')!.innerHTML = htmlNotaLejanos(hoy);
       estado.textContent = `Previsión de las ${horaActual()}`;

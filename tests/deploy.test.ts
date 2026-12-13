@@ -14,3 +14,18 @@ test('nginx: /api/nieve hace la misma consulta a Open-Meteo que el código', () 
   assert.ok(m[1].includes('proxy_pass_request_headers off;'), 'a Open-Meteo no le llega nada del visitante');
   assert.ok(m[1].includes('proxy_cache_valid 200 30m;'));
 });
+
+test('nginx: las reseñas van a la API y los enlaces de invitación no quedan en los logs', () => {
+  assert.match(nginx, /access_log \/var\/log\/nginx\/access\.log sin_invitaciones;/);
+  assert.equal(nginx.match(/^\s*server \{/gm)?.length, nginx.match(/access_log .* sin_invitaciones;/g)?.length, 'cada server con su access_log');
+  assert.match(nginx, /"~\^\/i\/" "\/i\/\[oculto\]";/);
+  assert.match(nginx, /location \^~ \/i\/ \{[\s\S]*?try_files \/invitacion\/index\.html =404;/);
+  for (const loc of ['location = /api/resenas {', 'location ~ ^/api/resenas/(aceptar|borrar)$ {']) {
+    const i = nginx.indexOf(loc);
+    assert.ok(i > 0, `falta ${loc}`);
+    const bloque = nginx.slice(i, nginx.indexOf('\n    }\n', i));
+    assert.match(bloque, /set \$api dondeesquiamos-api:8081;/);
+    assert.match(bloque, /limit_req zone=resenas_/);
+    assert.match(bloque, /client_max_body_size \dk;/);
+  }
+});

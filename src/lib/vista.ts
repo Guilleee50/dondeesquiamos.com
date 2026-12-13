@@ -144,7 +144,7 @@ export function htmlEstaciones(fs: Fila[], hoy: string): string {
       return `<li data-forfaits="${forfaits(e)}"><a href="/${e.id}" class="group flex h-full items-center gap-4 rounded-3xl border border-tarjeta-borde bg-tarjeta p-4 transition hover:-translate-y-0.5 hover:shadow-lg sm:flex-col sm:items-stretch sm:gap-3 sm:p-5">
 <div class="flex shrink-0 items-start justify-between gap-2">${nota}<span class="hidden sm:inline">${chips}</span></div>
 <div class="min-w-0 flex-1 sm:flex sm:flex-col sm:gap-3"><div><h3 class="text-lg leading-tight font-bold">${esc(e.nombre)}</h3><p class="text-xs text-muted">${esc(e.zona)} · ${cotas(e)}<span class="sm:hidden">${e.forfait.map((x) => ` · ${esc(FORFAITS[x])}`).join('')}</span></p></div>
-<p class="mt-1 text-sm sm:mt-0"><span class="font-semibold">${esc(diaFrase(d.dia.fecha, hoy))}: ${NOMBRE_NOTA[d.v.nota].toLowerCase()}${lejano ? ' (orientativo)' : ''}</span><span class="sr-only">, ${d.v.nota} de 5</span><br><span class="text-muted">${esc(resumen(d.v))}</span></p></div>
+<p class="mt-1 text-sm sm:mt-0"><span class="sr-only">Previsión: </span><span class="font-semibold">${esc(diaFrase(d.dia.fecha, hoy))}: ${NOMBRE_NOTA[d.v.nota].toLowerCase()}${lejano ? ' (orientativo)' : ''}</span><span class="sr-only">, ${d.v.nota} de 5</span><br><span class="text-muted">${esc(resumen(d.v))}</span></p><p data-resena-hoy="${esc(e.id)}" class="mt-1 flex items-center gap-1.5 text-xs font-semibold empty:hidden sm:mt-0"></p></div>
 <span class="flecha shrink-0 sm:mt-auto">${icono('flecha', 'size-4')}</span></a></li>`;
     })
     .join('');

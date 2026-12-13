@@ -1,0 +1,66 @@
+---
+// nginx la sirve para cualquier /i/<código>. Abrir el enlace no gasta nada: la invitación se
+// acepta con el botón. Así las vistas previas de WhatsApp, Telegram... no ocupan un dispositivo.
+import Layout from '../layouts/Layout.astro';
+import Cabecera from '../components/Cabecera.astro';
+import Montanas from '../components/Montanas.astro';
+import { MAX_DISPOSITIVOS } from '../../api/db.ts';
+import { icono } from '../lib/iconos';
+---
+<Layout title="Tienes una invitación · ¿Dónde esquiamos?" description="Te invitan a contar cómo está la estación cuando vas a esquiar.">
+  <main class="relative flex min-h-dvh flex-col overflow-hidden bg-hero text-hero-fg">
+    <Montanas class="absolute inset-0 size-full" />
+    <div class="velo absolute inset-0"></div>
+    <div class="relative flex flex-1 flex-col px-6 pt-5 pb-10 lg:px-12 lg:pt-7">
+      <div class="wrap flex flex-1 flex-col">
+        <Cabecera />
+        <div class="flex max-w-2xl flex-1 flex-col justify-center gap-5 py-12">
+          <p class="antetitulo text-acento">Invitación personal</p>
+          <h1 class="titular">Cuenta cómo está<br /><span class="text-acento">la nieve hoy.</span></h1>
+          <p class="max-w-lg text-lg opacity-90">
+            Cuando vayas a esquiar, pon una nota a la estación y di cómo está la nieve. Lo verá cualquiera que mire
+            la web, y sirve para saber si la previsión acierta.
+          </p>
+          <div id="aceptar-bloque" class="flex flex-col gap-3">
+            <button id="aceptar" type="button" class="boton boton-acento self-start px-8 text-base">Aceptar invitación <Fragment set:html={icono('flecha', 'size-4')} /></button>
+            <p id="resultado" class="font-semibold empty:hidden" aria-live="polite"></p>
+          </div>
+          <div id="hecho" class="hidden flex-col gap-4">
+            <p class="text-lg font-semibold"><span id="nombre"></span>, ya puedes escribir reseñas desde la página de cada estación.</p>
+            <a href="/" class="boton boton-acento self-start">Ver las estaciones <Fragment set:html={icono('flecha', 'size-4')} /></a>
+          </div>
+          <p class="max-w-lg text-sm opacity-75">
+            La invitación vale para {MAX_DISPOSITIVOS} dispositivos. Al aceptarla, este navegador guarda una cookie para
+            recordar que estás invitado; no se usa para nada más. Tus reseñas salen con el nombre de la invitación.
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<script>
+  import { aceptarInvitacion } from '../lib/resenas-cliente';
+
+  const boton = document.getElementById('aceptar') as HTMLButtonElement;
+  const resultado = document.getElementById('resultado')!;
+
+  boton.addEventListener('click', async () => {
+    boton.disabled = true;
+    resultado.textContent = '';
+    try {
+      const nombre = await aceptarInvitacion(location.pathname);
+      if (nombre) {
+        document.getElementById('nombre')!.textContent = nombre;
+        document.getElementById('aceptar-bloque')!.classList.replace('flex', 'hidden');
+        document.getElementById('hecho')!.classList.replace('hidden', 'flex');
+        return;
+      }
+      resultado.textContent =
+        'Esta invitación no funciona: puede que esté mal copiada, que ya se haya usado en todos sus dispositivos o que se haya anulado. Pide otra a quien te la mandó.';
+    } catch {
+      resultado.textContent = 'No se ha podido aceptar ahora mismo. Prueba de nuevo en un momento.';
+    }
+    boton.disabled = false;
+  });
+</script>
